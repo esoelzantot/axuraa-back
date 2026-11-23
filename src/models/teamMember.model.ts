@@ -6,7 +6,7 @@ import { ITeamMember } from '@interfaces/teamMember.interface.js'
 const teamMemberSchema = new Schema<ITeamMember>(
   {
     name: {
-      type: String,
+      type: Schema.Types.Mixed,
       required: true,
       trim: true
     },
@@ -27,7 +27,7 @@ const teamMemberSchema = new Schema<ITeamMember>(
       required: true
     },
     bio: {
-      type: String,
+      type: Schema.Types.Mixed,
       default: null
     },
     image_url: {

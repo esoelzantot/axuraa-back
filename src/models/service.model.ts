@@ -2,7 +2,11 @@ import { ServiceType } from '@enums/service.enums.js'
 import mongoose, { Schema } from 'mongoose'
 
 import { localizedText } from '@interfaces/localizedText.interface.js'
-import { IService, IWhatWeDo } from '@interfaces/service.interface.js'
+import {
+  IService,
+  IServicePackage,
+  IWhatWeDo
+} from '@interfaces/service.interface.js'
 
 const whatWeDoSubSchema = new Schema<IWhatWeDo>(
   {
@@ -14,6 +18,17 @@ const whatWeDoSubSchema = new Schema<IWhatWeDo>(
       type: [localizedText],
       default: []
     }
+  },
+  { _id: false }
+)
+
+const packageSubSchema = new Schema<IServicePackage>(
+  {
+    title: { type: localizedText, required: true },
+    description: { type: localizedText },
+    price: { type: localizedText },
+    features: { type: [localizedText], default: [] },
+    is_popular: { type: Boolean, default: false }
   },
   { _id: false }
 )
@@ -53,12 +68,21 @@ const serviceSchema = new Schema<IService>(
       ],
       default: []
     },
-    // description_stories: {
-    //   type: {
-    //     en: { type: String, trim: true, required: true },
-    //     ar: { type: String, trim: true, default: '' }
-    //   }
-    // },
+    // Intro texts of the features, success stories and packages sections
+    description_features: {
+      type: localizedText
+    },
+    description_stories: {
+      type: localizedText
+    },
+    description_packages: {
+      type: localizedText
+    },
+    // Shown in array order
+    packages: {
+      type: [packageSubSchema],
+      default: []
+    },
     type: {
       type: String,
       required: true,

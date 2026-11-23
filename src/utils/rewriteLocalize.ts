@@ -1,5 +1,8 @@
 import { DEFAULT_LANGUAGE } from '@enums/language.enums.js'
+import { Request } from 'express'
 import { Types } from 'mongoose'
+
+import { wantsAllLanguages } from '@utils/publicData.js'
 
 export const localizeData = (data: any, lang: string): any => {
   if (!data) return data
@@ -43,4 +46,20 @@ export const localizeData = (data: any, lang: string): any => {
   }
 
   return result
+}
+
+/** Localizes only the given fields of a document; ?raw=true leaves it as is */
+export const localizeFields = (
+  req: Request,
+  doc: any,
+  fields: string[]
+): any => {
+  const plain = doc.toObject()
+  if (wantsAllLanguages(req)) return plain
+  for (const field of fields) {
+    if (field in plain) {
+      plain[field] = localizeData(plain[field], (req as any).lang)
+    }
+  }
+  return plain
 }

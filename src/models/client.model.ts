@@ -5,13 +5,11 @@ import { IClient } from '@interfaces/client.interface.js'
 const clientSchema = new Schema<IClient>(
   {
     name: {
-      type: String,
-      trim: true,
+      type: Schema.Types.Mixed,
       default: null
     },
     company_name: {
-      type: String,
-      trim: true,
+      type: Schema.Types.Mixed,
       default: null
     },
     // No null default: the sparse unique index skips missing values, not null
@@ -26,13 +24,11 @@ const clientSchema = new Schema<IClient>(
       default: null
     },
     country: {
-      type: String,
-      trim: true,
+      type: Schema.Types.Mixed,
       default: null
     },
     description: {
-      type: String,
-      trim: true,
+      type: Schema.Types.Mixed,
       default: null
     },
     social_media: {

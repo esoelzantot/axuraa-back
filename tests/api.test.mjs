@@ -342,6 +342,174 @@ PORT=${PA}
     (await q('GET', A + '/clients', null, { authorization: 'Bearer zz' })).s ===
       200
   )
+  // dashboard content: bilingual texts, packages, request status, site content
+  {
+    const L = (en, ar) => ({ en, ar })
+    const raw = async (u) =>
+      (await q('GET', A + u + '?raw=true', null, H)).j.data
+    let t1 = await q(
+      'POST',
+      A + '/technologies',
+      { name: 'Bi', type: 'AI', description: L('d', 'و') },
+      H
+    )
+    const tid = t1.j.data._id
+    ok('tech raw', (await raw('/technologies/' + tid)).description.ar === 'و')
+    ok(
+      'tech localized',
+      (await q('GET', A + '/technologies/' + tid + '?lang=ar')).j.data
+        .description === 'و'
+    )
+    const svc = await q(
+      'POST',
+      A + '/services',
+      {
+        icon: 'i',
+        title: L('S', 'خ'),
+        description: L('d', 'و'),
+        what_we_do: { description: L('w', 'ع') },
+        type: 'service',
+        technologies_used: [tid],
+        description_stories: L('st', 'ق'),
+        packages: [
+          { title: L('P', 'ب'), features: [L('f', 'م')], is_popular: true }
+        ]
+      },
+      H
+    )
+    ok('service with packages', svc.s === 201, svc.t)
+    const sid = svc.j.data._id
+    const s1 = (await q('GET', A + '/services/' + sid + '?lang=ar')).j.data
+    ok('service tech id', s1.technologies_used[0]._id === tid, s1)
+    ok(
+      'packages localized',
+      s1.packages[0].title === 'ب' && s1.packages[0].features[0] === 'م',
+      s1.packages
+    )
+    ok('stories intro kept', s1.description_stories === 'ق')
+    ok(
+      'clear intro',
+      (await q('PUT', A + '/services/' + sid, { description_stories: null }, H))
+        .s === 200 && !(await raw('/services/' + sid)).description_stories
+    )
+    const cl1 = await q('POST', A + '/clients', { name: L('Cn', 'عم') }, H)
+    const cid = cl1.j.data._id
+    ok(
+      'client default en',
+      (await q('GET', A + '/clients/' + cid)).j.data.name === 'Cn'
+    )
+    await q('PUT', A + '/clients/' + cid, { name: { en: 'Cx' } }, H)
+    ok(
+      'client merge keeps ar',
+      (await q('GET', A + '/clients/' + cid + '?lang=ar')).j.data.name === 'عم'
+    )
+    ok(
+      'client no name 400',
+      (await q('POST', A + '/clients', { name: { ar: 'x' } }, H)).s === 400
+    )
+    const ro = await q(
+      'POST',
+      A + '/roles',
+      { title: L('R', 'د'), level: 1 },
+      H
+    )
+    const tm = await q(
+      'POST',
+      A + '/team-members',
+      {
+        name: L('M', 'ع'),
+        email: 'bi@x.com',
+        role_id: ro.j.data._id,
+        is_displayed_in_website: true
+      },
+      H
+    )
+    const m1 = (
+      await q('GET', A + '/team-members/' + tm.j.data._id + '?lang=ar')
+    ).j.data
+    ok('member localized', m1.name === 'ع' && m1.role_id.title === 'د', m1)
+    for (const u of [
+      '/team-members/' + tm.j.data._id,
+      '/roles/' + ro.j.data._id,
+      '/clients/' + cid,
+      '/services/' + sid,
+      '/technologies/' + tid
+    ])
+      ok('cleanup ' + u, (await q('DELETE', A + u, null, H)).s === 200)
+
+    const cr = await q('POST', A + '/contact-requests', {
+      full_name: 'n',
+      email: 'a@a.com',
+      message: 'm',
+      services_interest: ['ERP']
+    })
+    ok('request starts new', cr.j.data.status === 'new')
+    ok(
+      'public cannot set status',
+      (
+        await q('POST', A + '/contact-requests', {
+          full_name: 'n',
+          email: 'a@a.com',
+          message: 'm',
+          services_interest: ['ERP'],
+          status: 'replied'
+        })
+      ).s === 400
+    )
+    const cu = A + '/contact-requests/' + cr.j.data._id
+    ok(
+      'request replied',
+      (await q('PUT', cu, { status: 'replied' }, H)).j.data.status === 'replied'
+    )
+    ok('bad status', (await q('PUT', cu, { status: 'x' }, H)).s === 400)
+    await q('DELETE', cu, null, H)
+
+    const hist = {
+      title: L('T', 'ت'),
+      timeline: [{ year: '2020', title: L('a', 'أ'), description: L('b', 'ب') }]
+    }
+    ok(
+      'site needs auth',
+      (await q('PUT', A + '/site/about/history', hist)).s === 401
+    )
+    ok(
+      'site saved',
+      (await q('PUT', A + '/site/about/history', hist, H)).s === 200
+    )
+    ok(
+      'site localized',
+      (await q('GET', A + '/site/about/history?lang=ar')).j.timeline[0]
+        .title === 'أ'
+    )
+    ok(
+      'site validated',
+      (await q('PUT', A + '/site/contact', { title: 'x' }, H)).s === 400
+    )
+    const key = 'home.hero.title1'
+    const put = (value) =>
+      q('PUT', A + '/site/content', { entries: [{ key, value }] }, H)
+    ok('content saved', (await put({ en: 'Hi', ar: '' })).s === 200)
+    ok('content en', (await q('GET', A + '/site/content')).j.data[key] === 'Hi')
+    ok(
+      'empty ar left out',
+      !(key in (await q('GET', A + '/site/content?lang=ar')).j.data)
+    )
+    ok(
+      'content reset',
+      (await put(null)).s === 200 && !(key in (await raw('/site/content')))
+    )
+    ok(
+      'content bad key',
+      (
+        await q(
+          'PUT',
+          A + '/site/content',
+          { entries: [{ key: '$x', value: null }] },
+          H
+        )
+      ).s === 400
+    )
+  }
   r = await q('POST', A + '/admins', { ...adm, role: 'EDITOR' }, H)
   ok('create editor', r.s === 201, r.t)
   const edId = r.j.data.id

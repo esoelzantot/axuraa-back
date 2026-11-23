@@ -1,4 +1,4 @@
-import { ContactServicesInterest } from '@enums/contact.enums.js'
+import { ContactServicesInterest, ContactStatus } from '@enums/contact.enums.js'
 import mongoose, { Schema } from 'mongoose'
 
 import { IContactRequest } from '@interfaces/contactRequest.interface.js'
@@ -30,6 +30,11 @@ const contactRequestSchema = new Schema<IContactRequest>(
       required: true,
       enum: [...Object.values(ContactServicesInterest).map((s) => s.key)],
       default: []
+    },
+    status: {
+      type: String,
+      enum: [...Object.values(ContactStatus)],
+      default: ContactStatus.new
     }
   },
   { timestamps: { createdAt: true, updatedAt: true } }

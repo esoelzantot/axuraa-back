@@ -6,12 +6,20 @@ import teamMemberRepository from '@repositories/teamMember.repository.js'
 import { Request } from 'express'
 import CreateError from 'http-errors'
 
+import { ITeamMember } from '@interfaces/teamMember.interface.js'
 import { replaceImage } from '@utils/images.js'
 import { getListOptions, getPaginationInfo } from '@utils/listing.js'
 import logger from '@utils/logger.js'
-import { hideContactDetails } from '@utils/publicData.js'
+import { mergeLocalizedUpdate } from '@utils/mergeLocalized.js'
+import { hideContactDetails, wantsAllLanguages } from '@utils/publicData.js'
 import { ensureReferencesExist } from '@utils/references.js'
+import { localizeData } from '@utils/rewriteLocalize.js'
 import { ensureNotInUse } from '@utils/usage.js'
+
+const localizeMember = (req: Request, member: ITeamMember): any =>
+  wantsAllLanguages(req)
+    ? member.toObject()
+    : localizeData(member, (req as any).lang)
 
 // Members not shown on the website are visible to admins only
 const publicFilter = (req: Request): Record<string, unknown> =>
@@ -67,7 +75,7 @@ const getTeamMemberById = async (req: Request): Promise<any> => {
     return {
       status: 'success',
       message: 'Team member retrieved successfully',
-      data: hideContactDetails(req, teamMember)
+      data: hideContactDetails(req, localizeMember(req, teamMember))
     }
   } catch (error: any) {
     logger.error(`Get team member by ID error for ${req.params.id}:`, error)
@@ -88,7 +96,10 @@ const getAllTeamMembers = async (req: Request): Promise<any> => {
     return {
       status: 'success',
       message: 'Team members retrieved successfully',
-      data: hideContactDetails(req, teamMembers),
+      data: hideContactDetails(
+        req,
+        teamMembers.map((member) => localizeMember(req, member))
+      ),
       ...(await getPaginationInfo(TeamMember, list))
     }
   } catch (error: any) {
@@ -115,7 +126,7 @@ const updateTeamMember = async (req: Request): Promise<any> => {
 
     const teamMember = await teamMemberRepository.updateTeamMemberById(
       id,
-      updateData
+      await mergeLocalizedUpdate(TeamMember, id, updateData)
     )
 
     if (!teamMember) {

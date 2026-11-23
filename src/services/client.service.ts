@@ -8,8 +8,13 @@ import CreateError from 'http-errors'
 import { replaceImage } from '@utils/images.js'
 import { getListOptions, getPaginationInfo } from '@utils/listing.js'
 import logger from '@utils/logger.js'
+import { mergeLocalizedUpdate } from '@utils/mergeLocalized.js'
 import { hideContactDetails } from '@utils/publicData.js'
+import { localizeFields } from '@utils/rewriteLocalize.js'
 import { ensureNotInUse } from '@utils/usage.js'
+
+// Embedded projects and testimonials keep both languages, as before
+const LOCALIZED_FIELDS = ['name', 'company_name', 'country', 'description']
 
 const createClient = async (req: Request): Promise<any> => {
   try {
@@ -49,7 +54,10 @@ const getClientById = async (req: Request): Promise<any> => {
     return {
       status: 'success',
       message: 'Client retrieved successfully',
-      data: hideContactDetails(req, client)
+      data: hideContactDetails(
+        req,
+        localizeFields(req, client, LOCALIZED_FIELDS)
+      )
     }
   } catch (error: any) {
     logger.error(`Get client by ID error for ${req.params.id}:`, error)
@@ -68,7 +76,10 @@ const getAllClients = async (req: Request): Promise<any> => {
     return {
       status: 'success',
       message: 'Clients retrieved successfully',
-      data: hideContactDetails(req, clients),
+      data: hideContactDetails(
+        req,
+        clients.map((client) => localizeFields(req, client, LOCALIZED_FIELDS))
+      ),
       ...(await getPaginationInfo(Client, list))
     }
   } catch (error: any) {
@@ -84,7 +95,10 @@ const updateClient = async (req: Request): Promise<any> => {
 
     logger.info(`Updating client: ${id}`, { lang: (req as any).lang })
 
-    const client = await clientRepository.updateClientById(id, updateData)
+    const client = await clientRepository.updateClientById(
+      id,
+      await mergeLocalizedUpdate(Client, id, updateData)
+    )
 
     if (!client) {
       logger.warn(`Client not found for update: ${id}`)

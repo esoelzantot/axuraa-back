@@ -27,6 +27,12 @@ const LocalizedText = ExtendedJoi.object({
   // Empty clears the translation; updates keep it when the key is absent
   ar: ExtendedJoi.string().trim().allow('', null).optional()
 })
+// Text that used to be one plain string. Strings are still accepted and mean
+// the same text in every language.
+const FlexibleText = ExtendedJoi.alternatives().try(
+  ExtendedJoi.string().trim(),
+  LocalizedText
+)
 export default {
   ObjectId,
   Rating,
@@ -40,5 +46,6 @@ export default {
   Array,
   Object,
   Alternatives,
-  LocalizedText
+  LocalizedText,
+  FlexibleText
 }

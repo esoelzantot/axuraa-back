@@ -1,5 +1,5 @@
 import Joi from '@constants/joi.constant.js'
-import { ContactServicesInterest } from '@enums/contact.enums.js'
+import { ContactServicesInterest, ContactStatus } from '@enums/contact.enums.js'
 
 const createContactRequestSchema = Joi.Object.keys({
   full_name: Joi.String.required(),
@@ -16,6 +16,7 @@ const createContactRequestSchema = Joi.Object.keys({
 }).or('email', 'phone_number')
 
 const updateContactRequestBase = Joi.Object.keys({
+  status: Joi.String.valid(...Object.values(ContactStatus)).optional(),
   full_name: Joi.String.optional(),
   email: Joi.Email.optional(),
   phone_number: Joi.PhoneNumber.optional(),

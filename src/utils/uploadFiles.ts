@@ -50,6 +50,8 @@ export const projectImageUpload = createImageUpload('Axuraa/projects', 1920)
 export const clientImageUpload = createImageUpload('Axuraa/clients', 800)
 export const teamImageUpload = createImageUpload('Axuraa/team', 800)
 
+export const siteImageUpload = createImageUpload('Axuraa/site', 1920)
+
 const iconUpload = createImageUpload('Axuraa/features/icons', 300)
 
 export default iconUpload
