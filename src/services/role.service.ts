@@ -6,7 +6,11 @@ import CreateError from 'http-errors'
 
 import { getListOptions, getPaginationInfo } from '@utils/listing.js'
 import logger from '@utils/logger.js'
+import { mergeLocalizedUpdate } from '@utils/mergeLocalized.js'
+import { localizeFields } from '@utils/rewriteLocalize.js'
 import { ensureNotInUse } from '@utils/usage.js'
+
+const LOCALIZED_FIELDS = ['title', 'description']
 
 const createRole = async (req: Request): Promise<any> => {
   try {
@@ -46,7 +50,7 @@ const getRoleById = async (req: Request): Promise<any> => {
     return {
       status: 'success',
       message: 'Role retrieved successfully',
-      data: role
+      data: localizeFields(req, role, LOCALIZED_FIELDS)
     }
   } catch (error: any) {
     logger.error(`Get role by ID error for ${req.params.id}:`, error)
@@ -65,7 +69,7 @@ const getAllRoles = async (req: Request): Promise<any> => {
     return {
       status: 'success',
       message: 'Roles retrieved successfully',
-      data: roles,
+      data: roles.map((role) => localizeFields(req, role, LOCALIZED_FIELDS)),
       ...(await getPaginationInfo(Role, list))
     }
   } catch (error: any) {
@@ -81,7 +85,10 @@ const updateRole = async (req: Request): Promise<any> => {
 
     logger.info(`Updating role: ${id}`, { lang: (req as any).lang })
 
-    const role = await roleRepository.updateRoleById(id, updateData)
+    const role = await roleRepository.updateRoleById(
+      id,
+      await mergeLocalizedUpdate(Role, id, updateData)
+    )
 
     if (!role) {
       logger.warn(`Role not found for update: ${id}`)

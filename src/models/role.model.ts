@@ -6,7 +6,7 @@ import { IRole } from '@interfaces/role.interface.js'
 const roleSchema = new Schema<IRole>(
   {
     title: {
-      type: String,
+      type: Schema.Types.Mixed,
       required: true,
       trim: true,
       unique: true
@@ -18,7 +18,7 @@ const roleSchema = new Schema<IRole>(
       default: RoleLevel.founder
     },
     description: {
-      type: String,
+      type: Schema.Types.Mixed,
       default: null
     }
   },

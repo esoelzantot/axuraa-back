@@ -9,7 +9,7 @@ import { ILocalizedText } from './localizedText.interface.js'
 // }
 
 export interface ICaseStudyResult {
-  value: string
+  value: string | ILocalizedText
   description?: ILocalizedText
 }
 
@@ -18,7 +18,7 @@ export interface IProject extends Document {
   subTitle: ILocalizedText
   main_image_url?: string
   client_id?: Types.ObjectId
-  project_manager?: string
+  project_manager?: string | ILocalizedText
   second_image_url?: string
   overview?: ILocalizedText
   // technology_stack: string[]
@@ -26,7 +26,7 @@ export interface IProject extends Document {
   team_members: Types.ObjectId[]
   status: ProjectStatusType
   url_deployment?: string
-  location?: string
+  location?: string | ILocalizedText
   start_work?: Date
   end_work?: Date
   createdAt: Date

@@ -1,3 +1,12 @@
+export const ContactStatus = {
+  new: 'new',
+  read: 'read',
+  replied: 'replied'
+} as const
+
+export type ContactStatusType =
+  (typeof ContactStatus)[keyof typeof ContactStatus]
+
 export const ContactServicesInterest = {
   ERP: {
     key: 'ERP',

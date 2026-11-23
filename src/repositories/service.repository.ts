@@ -7,7 +7,7 @@ import { findList, ListOptions } from '@utils/listing.js'
 
 const populateServiceData = <T>(query: any): Promise<T> => {
   return query
-    .populate({ path: 'technologies_used', select: 'name -_id' })
+    .populate({ path: 'technologies_used', select: 'name type' })
     .populate({
       path: 'projects',
       options: {

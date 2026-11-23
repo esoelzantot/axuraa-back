@@ -10,7 +10,7 @@ const caseStudyResultSubSchema = new Schema<ICaseStudyResult>(
       type: localizedText
     },
     value: {
-      type: String,
+      type: Schema.Types.Mixed,
       required: true
     }
   },
@@ -32,7 +32,7 @@ const projectSchema = new Schema<IProject>(
       ref: 'Client'
     },
     project_manager: {
-      type: String,
+      type: Schema.Types.Mixed,
       default: null
     },
     second_image_url: {
@@ -73,7 +73,7 @@ const projectSchema = new Schema<IProject>(
       default: null
     },
     location: {
-      type: String,
+      type: Schema.Types.Mixed,
       default: null
     },
     start_work: {

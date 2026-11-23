@@ -22,7 +22,7 @@ const technologySchema = new Schema<ITechnology>(
       default: null
     },
     description: {
-      type: String,
+      type: Schema.Types.Mixed,
       default: null
     }
   },

@@ -7,7 +7,11 @@ import CreateError from 'http-errors'
 
 import { getListOptions, getPaginationInfo } from '@utils/listing.js'
 import logger from '@utils/logger.js'
+import { mergeLocalizedUpdate } from '@utils/mergeLocalized.js'
+import { localizeFields } from '@utils/rewriteLocalize.js'
 import { ensureNotInUse } from '@utils/usage.js'
+
+const LOCALIZED_FIELDS = ['description']
 
 const createTechnology = async (req: Request): Promise<any> => {
   try {
@@ -48,7 +52,7 @@ const getTechnologyById = async (req: Request): Promise<any> => {
     return {
       status: 'success',
       message: 'Technology retrieved successfully',
-      data: technology
+      data: localizeFields(req, technology, LOCALIZED_FIELDS)
     }
   } catch (error: any) {
     logger.error(`Get technology by ID error for ${req.params.id}:`, error)
@@ -67,7 +71,9 @@ const getAllTechnologies = async (req: Request): Promise<any> => {
     return {
       status: 'success',
       message: 'Technologies retrieved successfully',
-      data: technologies,
+      data: technologies.map((technology) =>
+        localizeFields(req, technology, LOCALIZED_FIELDS)
+      ),
       ...(await getPaginationInfo(Technology, list))
     }
   } catch (error: any) {
@@ -87,7 +93,7 @@ const updateTechnology = async (req: Request): Promise<any> => {
 
     const technology = await technologyRepository.updateTechnologyById(
       id,
-      updateData
+      await mergeLocalizedUpdate(Technology, id, updateData)
     )
 
     if (!technology) {

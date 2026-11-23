@@ -8,6 +8,14 @@ export interface IWhatWeDo {
   units: ILocalizedText[]
 }
 
+export interface IServicePackage {
+  title: ILocalizedText
+  description?: ILocalizedText
+  price?: ILocalizedText
+  features: ILocalizedText[]
+  is_popular: boolean
+}
+
 export interface IService extends Document {
   icon: string
   title: ILocalizedText
@@ -15,7 +23,10 @@ export interface IService extends Document {
   description: ILocalizedText
   what_we_do: IWhatWeDo
   technologies_used: Types.ObjectId[]
-  // description_stories?: ILocalizedText
+  description_features?: ILocalizedText
+  description_stories?: ILocalizedText
+  description_packages?: ILocalizedText
+  packages: IServicePackage[]
   type: ServiceTypeKind
   is_active: boolean
   createdAt: Date
