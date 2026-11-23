@@ -1,0 +1,33 @@
+{
+  "title": "Proven Track Record",
+  "records": [
+    {
+      "id": 1,
+      "label": "Successful Projects",
+      "value": 50,
+      "icon": "projects",
+      "suffix": "+"
+    },
+    {
+      "id": 2,
+      "label": "Happy Clients",
+      "value": 73,
+      "icon": "clients",
+      "suffix": "+"
+    },
+    {
+      "id": 3,
+      "label": "Awards",
+      "value": 60,
+      "icon": "awards",
+      "suffix": "+"
+    },
+    {
+      "id": 4,
+      "label": "Team Members",
+      "value": 50,
+      "icon": "team",
+      "suffix": "+"
+    }
+  ]
+}

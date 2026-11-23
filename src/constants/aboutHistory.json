@@ -1,0 +1,20 @@
+{
+  "title": "Our Journey",
+  "timeline": [
+    {
+      "year": "2019",
+      "title": "The Beginning",
+      "description": "Axuraa was founded with a vision to deliver innovative tech solutions."
+    },
+    {
+      "year": "2021",
+      "title": "Growth Phase",
+      "description": "We expanded our services and worked with international clients."
+    },
+    {
+      "year": "2024",
+      "title": "Today",
+      "description": "Axuraa is a trusted partner for scalable backend systems."
+    }
+  ]
+}

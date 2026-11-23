@@ -1,0 +1,42 @@
+{
+  "title": "Contact Us",
+  "emails": [
+    {
+      "name": "info",
+      "email": "info@axuraa.com",
+      "description": "For general inquiries and information about our services",
+      "icon": "info"
+    },
+    {
+      "name": "support",
+      "email": "support@axuraa.com",
+      "description": "For technical support and troubleshooting",
+      "icon": "support"
+    },
+    {
+      "name": "sales",
+      "email": "sales@axuraa.com",
+      "description": "For sales inquiries and quotations",
+      "icon": "sales"
+    }
+  ],
+  "phone": "+971 58 665 1844",
+  "socialLinks": [
+    {
+      "name": "facebook",
+      "url": "https://facebook.com/axuraa"
+    },
+    {
+      "name": "linkedin",
+      "url": "https://linkedin.com/company/axuraa"
+    },
+    {
+      "name": "instagram",
+      "url": "https://instagram.com/axuraa"
+    },
+    {
+      "name": "tiktok",
+      "url": "https://tiktok.com/axuraa"
+    }
+  ]
+}
