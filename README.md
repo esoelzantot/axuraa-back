@@ -158,6 +158,7 @@ The server does not start without the required values.
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | For uploads | Image storage |
 | `GROQ_API_KEY` | For the chatbot | AI provider |
 | `PORT` | No | Default `3000`; must match `internal_port` in `fly.toml` |
+| `GROQ_MODEL` | No | Chat model to try before the built-in list |
 | `SMTP_HOST`, `MAIL_FROM`, `CONTACT_NOTIFY_TO` | For notifications | Email the team about new contact requests |
 | `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | No | Mail server port (default `587`) and login |
 | `LOG_LEVEL` | No | Default `info` in production, otherwise `debug` |

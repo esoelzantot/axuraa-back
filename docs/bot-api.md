@@ -9,7 +9,7 @@
 
 | #   | Method | Endpoint      | Description                                              | Authentication |
 | --- | ------ | ------------- | -------------------------------------------------------- | -------------- |
-| 1   | POST   | `/api/v1/bot` | إرسال سؤال للشات بوت والحصول على إجابة بناءً على ملف PDF | غير مطلوب      |
+| 1   | POST   | `/api/v1/bot` | إرسال سؤال للشات بوت والحصول على إجابة بناءً على معلومات الشركة وبيانات الموقع | غير مطلوب      |
 
 ---
 
@@ -18,13 +18,16 @@
 ### 1. Chatbot Question
 
 **URL:** `POST /api/v1/bot`  
-**Description:** إرسال سؤال للشات بوت والحصول على إجابة بناءً على ملف PDF
+**Description:** إرسال سؤال للشات بوت والحصول على إجابة بناءً على معلومات الشركة وبيانات الموقع
 
 #### Request Body:
 
 ```json
 {
-  "question": "string (required) - السؤال المراد طرحه على الشات بوت"
+  "question": "string (required, max 1000) - السؤال المراد طرحه على الشات بوت",
+  "history": [
+    { "role": "user | assistant", "text": "string - رسائل سابقة (اختياري، 20 كحد أقصى)" }
+  ]
 }
 ```
 
@@ -39,7 +42,9 @@ lang: string (optional) - اللغة (ar أو en) - الافتراضي: en
 ```json
 {
   "status": "success",
-  "answer": "string - إجابة الشات بوت على السؤال",
+  "answer": "string - إجابة الشات بوت على السؤال (نص عادي)",
+  "suggestions": ["string - أسئلة متابعة مقترحة (3 كحد أقصى)"],
+  "link": "contact | solutions | portfolio | about | null - صفحة مقترحة",
   "lang": "string - اللغة المستخدمة (ar أو en)"
 }
 ```

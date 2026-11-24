@@ -48,8 +48,6 @@ to provide human-like customer support and sales assistance.
 customer behavior to enable data-driven strategic planning.
 - Computer Vision & Image Recognition: Advanced object detection and visual analysis
 systems to automate monitoring and data extraction from visuals.
-- Computer Vision & Image Recognition: Advanced object detection and visual analysis
-systems to automate monitoring and data extraction from visuals.
 - AI-Powered Recommendation Engines: Deep learning systems that personalize user
 experiences to drive higher engagement and sales.
 
@@ -148,7 +146,7 @@ and clear CTAs, we optimize the user journey to turn casual visitors into loyal 
 
 Scale your organization with future-proof digital ecosystems—
 engineered through strategic system architecture, deep technical analysis, and scalable
-blueprints that ensure seamless integration and growth.c
+blueprints that ensure seamless integration and growth.
 
 We don’t just analyze requirements; we engineer high-performance
 system architectures tailored to your enterprise goals. Our analysts and architects combine
@@ -422,35 +420,6 @@ Providing updates and technical support.
 ## About Our Chatbot
 
 Our AI chatbot helps businesses automate customer support, answer FAQs,  and improve customer engagement 24/7.
-
-## FAQ
-
----
-
-## How long does a project take?
-
-Answer here.
-
-## Do you provide support after delivery?
-
-Answer here.
-
-## Can you customize the chatbot?
-
-Answer here.
-
----
-
-# Contact Us
-
-- Company Name : Axuraa
-- Email:  info@axuraa.com
-- Phone Number: +201555574943
-- Website: https://axuraa.com
-- LinkedIn: https://www.linkedin.com/company/axuraa
-- Facebook:
-- Instagram:
-- Tiktok:
 
 ---
 
