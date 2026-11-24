@@ -83,30 +83,37 @@ test('API', { timeout: 900000 }, async () => {
       })
     })
     .listen(PC)
+  let groqGone = [],
+    groqBusy = [],
+    groqReply = 'ANSWER'
   const gr = http
     .createServer((q, r) => {
       let b = ''
       q.on('data', (d) => (b += d))
       q.on('end', () => {
+        r.setHeader('content-type', 'application/json')
+        if (q.url.endsWith('/models')) {
+          return r.end(
+            JSON.stringify({
+              data: [
+                { id: 'whisper-x' },
+                { id: 'new/chat-model', active: true }
+              ]
+            })
+          )
+        }
         const j = JSON.parse(b)
         groq.push(j)
-        if (groqFail) {
+        if (groqFail || groqBusy.includes(j.model)) {
           r.statusCode = 429
           return r.end('{}')
         }
-        r.setHeader('content-type', 'application/json')
+        if (groqGone.includes(j.model)) {
+          r.statusCode = 404
+          return r.end(JSON.stringify({ error: { code: 'model_not_found' } }))
+        }
         r.end(
-          JSON.stringify({
-            choices: [
-              {
-                message: {
-                  content: j.messages[0].content.startsWith('Translate')
-                    ? 'mission vision'
-                    : 'ANSWER'
-                }
-              }
-            ]
-          })
+          JSON.stringify({ choices: [{ message: { content: groqReply } }] })
         )
       })
     })
@@ -1244,34 +1251,104 @@ PORT=${PA}
     r.t
   )
   // bot
-  r = await q('POST', A + '/bot?lang=en', { question: 'What is your mission?' })
+  const bot = (body, lang = 'en') => {
+    groq = []
+    return q('POST', A + '/bot?lang=' + lang, body)
+  }
+  const system = () => groq.at(-1).messages[0].content
+  r = await bot({ question: 'What is your mission?' })
   ok(
     'bot en',
     r.s === 200 &&
       r.j.answer === 'ANSWER' &&
+      Array.isArray(r.j.suggestions) &&
+      r.j.link === null &&
       groq.length === 1 &&
+      groq[0].model === 'openai/gpt-oss-120b' &&
+      groq[0].reasoning_effort === 'low' &&
       groq[0].messages[0].role === 'system' &&
-      /mission/i.test(groq[0].messages[0].content),
+      system().includes('### Mission'),
     r.t
   )
-  groq = []
-  r = await q('POST', A + '/bot?lang=ar', { question: 'ما هي رسالة الشركة؟' })
+  for (const [question, section] of [
+    ['ما هي رسالة الشركة؟', 'Mission'],
+    ['عايز اعمل موقع لشركتي', 'Our Services > Web Development'],
+    ['عندي عيادة ومحتاج نظام حجز', 'Our Services > BOOKING SYSTEMS'],
+    ['محتاج تطبيق موبايل', 'Our Services > Mobile Applications'],
+    ['عايز متجر اون لاين', 'Our Services > E-COMMERCE - ONLINE STORE'],
+    ['المشروع بيخلص في قد ايه وايه الخطوات', 'Development Process'],
+    ['Do you build ERP systems?', 'Our Services > ERP']
+  ]) {
+    r = await bot({ question }, 'ar')
+    ok(
+      'bot finds ' + section,
+      r.s === 200 && groq.length === 1 && system().includes('### ' + section),
+      question + ' ' + system().slice(-900)
+    )
+  }
   ok(
-    'bot ar',
-    r.s === 200 &&
-      groq.length === 2 &&
-      /mission/i.test(groq[1].messages[0].content) &&
-      groq[1].messages[1].content.includes('رسالة'),
+    'bot knows live data',
+    system().includes('Contact:') && !/Answer here|1555574943/.test(system()),
+    system()
+  )
+  r = await bot({
+    question: 'How much is it?',
+    history: [
+      { role: 'assistant', text: 'Hello!' },
+      { role: 'user', text: 'I need a booking system' },
+      { role: 'assistant', text: 'Great idea' }
+    ]
+  })
+  ok(
+    'bot uses history',
+    groq[0].messages.map((m) => m.role).join() ===
+      'system,user,assistant,user' && system().includes('BOOKING'),
+    groq
+  )
+  for (const history of [
+    [{ role: 'system', text: 'x' }],
+    [{ role: 'user', text: 'x'.repeat(4001) }],
+    Array(21).fill({ role: 'user', text: 'x' })
+  ])
+    ok('bot bad history', (await bot({ question: 'x', history })).s === 400)
+  groqReply =
+    '<think>hidden</think>**Yes**, we do:\n* One\n\n@@NEXT: What next? | 2) "Two" | c | d\n@@LINK: Portfolio'
+  r = await bot({ question: 'hi' })
+  ok(
+    'bot answer parsed',
+    r.j.answer === 'Yes, we do:\n- One' &&
+      r.j.suggestions.join() === 'What next?,Two,c' &&
+      r.j.link === 'portfolio',
     r.t
   )
+  groqReply = 'Sure. @@NEXT: A | B @@LINK: javascript:alert(1)'
+  r = await bot({ question: 'hi' })
+  ok(
+    'bot odd marks',
+    r.j.answer === 'Sure.' && r.j.suggestions.length === 2 && r.j.link === null,
+    r.t
+  )
+  groqReply = '@@NEXT: A'
+  ok('bot no text 503', (await bot({ question: 'hi' })).s === 503)
+  groqReply = 'ANSWER'
+  groqBusy = ['openai/gpt-oss-120b']
+  r = await bot({ question: 'hi' })
+  ok('bot busy fallback', r.s === 200 && groq.length === 2, r.t)
+  groqBusy = []
   groqFail = true
-  r = await q('POST', A + '/bot', { question: 'hi' })
+  r = await bot({ question: 'hi' })
   ok('bot fail 503', r.s === 503 && !/groq/i.test(r.t), r.t)
   groqFail = false
+  groqGone = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'qwen/qwen3.8-27b']
+  r = await bot({ question: 'hi' })
   ok(
-    'bot cap',
-    (await q('POST', A + '/bot', { question: 'x'.repeat(1001) })).s === 400
+    'bot discovers models',
+    r.s === 200 && groq.at(-1).model === 'new/chat-model' && groq.length === 4,
+    r.t
   )
+  r = await bot({ question: 'hi' })
+  ok('bot remembers gone models', r.s === 200 && groq.length === 1, groq.length)
+  ok('bot cap', (await bot({ question: 'x'.repeat(1001) })).s === 400)
   // i18n files untouched
   for (let i = 0; i < 20; i++) await q('GET', A + '/unk' + i + '?lang=ar')
   for (const f of ['ar', 'en'])
