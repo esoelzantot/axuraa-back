@@ -872,6 +872,20 @@ PORT=${PA}
     (await q('PUT', A + '/testimonials/' + te, { project_id: oid }, H)).s ===
       404
   )
+  for (const [name, type] of [
+    ['Figma', 'UI/UX'],
+    ['TypeScript', 'Language']
+  ])
+    ok(
+      'tech type ' + type,
+      (await q('POST', A + '/technologies', { name, type }, H)).j?.data
+        ?.type === type
+    )
+  ok(
+    'tech type unknown',
+    (await q('POST', A + '/technologies', { name: 'X', type: 'Other' }, H))
+      .s === 400
+  )
   ok(
     'tech type 400',
     (await q('POST', A + '/technologies', { name: 'R' }, H)).s === 400
