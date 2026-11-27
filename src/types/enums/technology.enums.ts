@@ -5,7 +5,9 @@ export const TechnologyType = {
   DevOps: 'DevOps',
   Database: 'Database',
   Cloud: 'Cloud',
-  AI: 'AI'
+  AI: 'AI',
+  UIUX: 'UI/UX',
+  Language: 'Language'
 } as const
 
 export type TechnologyTypeName =
